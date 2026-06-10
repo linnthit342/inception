@@ -1,0 +1,14 @@
+docker exec -it mariadb mariadb -u wpuser -p wordpress
+
+docker exec -it mariadb mariadb -u root -p
+
+docker exec -it mariadb bash
+
+SHOW DATABASES;
+USE wordpress;
+SHOW TABLES;
+SELECT COUNT(*) FROM wp_posts;
+SELECT COUNT(*) FROM wp_users;
+
+docker volume ls
+docker volume inspect inception-main_DB

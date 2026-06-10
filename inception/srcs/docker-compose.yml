@@ -1,0 +1,78 @@
+services:
+  mariadb:
+    build: ./requirements/mariadb
+    container_name: mariadb
+    volumes:
+      - DB:/var/lib/mysql
+    env_file:
+      - ./.env
+    networks:
+      - inception_network
+    restart: on-failure
+    secrets:
+      - mariadb_root_password
+      - mariadb_user_password
+ 
+  wordpress:
+    build:
+      context: ./requirements/wordpress
+      args:
+        WP_PORT: ${WP_PORT}
+    container_name: wordpress
+    volumes:
+      - WordPress:/var/www/html
+    env_file:
+      - ./.env
+    depends_on:
+      - mariadb
+    networks:
+      - inception_network
+    restart: on-failure
+    secrets:
+      - wp_admin_password
+      - wp_user_password
+      - wp_db_password
+
+  nginx:
+    build:
+      context: ./requirements/nginx
+      args:
+        WP_PORT: ${WP_PORT}
+    container_name: nginx
+    ports:
+      - "443:443"
+    volumes:
+      - WordPress:/var/www/html
+    depends_on:
+      - wordpress
+    networks:
+      - inception_network
+    restart: on-failure
+
+volumes:
+  DB:
+    driver_opts:
+      type: 'none'
+      o: bind
+      device: /home/lwin/data/mariadb
+  WordPress:
+    driver_opts:
+      type: 'none'
+      o: bind
+      device: /home/lwin/data/wordpress  
+
+networks:
+  inception_network:
+    driver: bridge
+
+secrets:
+  mariadb_root_password:
+    file: "../secrets/db_root_password.txt"
+  mariadb_user_password:
+    file: "../secrets/db_password.txt"
+  wp_admin_password:
+    file: "../secrets/wp_admin_pw.txt"
+  wp_user_password:
+    file: "../secrets/wp_user_pw.txt"
+  wp_db_password:
+    file: "../secrets/wp_db_password.txt"
